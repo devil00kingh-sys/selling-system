@@ -1,0 +1,228 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}My Orders - Customer{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-gradient">
+                    <i class="fas fa-list me-2"></i>My Orders
+                </h2>
+                <a href="{{ url_for('customer_dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag me-1"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    {% if orders %}
+    <!-- Orders List -->
+    <div class="row">
+        {% for order in orders %}
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <h6 class="mb-0">
+                                <i class="fas fa-receipt me-2"></i>Order #{{ order.id }}
+                            </h6>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ order.order_date.strftime('%B %d, %Y at %I:%M %p') }}
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-{{ 'warning' if order.status == 'Pending' else 'success' if order.status == 'Completed' else 'info' if order.status == 'Processing' else 'danger' }} fs-6">
+                                {{ order.status }}
+                            </span>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <strong class="text-success h6">₹{{ "%.2f"|format(order.total_amount) }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="mb-2">Order Items:</h6>
+                            <div class="row g-2">
+                                {% for item in order.order_items %}
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center p-2 bg-light rounded">
+                                        {% if item.product.image %}
+                                        <img src="{{ url_for('static', filename='uploads/' + item.product.image) }}" 
+                                             class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;" 
+                                             alt="{{ item.product.name }}">
+                                        {% else %}
+                                        <div class="bg-secondary rounded me-2 d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px;">
+                                            <i class="fas fa-image text-white small"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <div class="small fw-bold">{{ item.product.name }}</div>
+                                            <div class="small text-muted">
+                                                Qty: {{ item.quantity }} × ₹{{ "%.2f"|format(item.price) }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('view_bill', order_id=order.id) }}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                                <a href="{{ url_for('view_bill', order_id=order.id) }}?print=true" 
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-print me-1"></i>Print Invoice
+                                </a>
+                                {% if order.status == 'Pending' %}
+                                <button class="btn btn-outline-danger btn-sm" 
+                                        onclick="cancelOrder({{ order.id }})">
+                                    <i class="fas fa-times me-1"></i>Cancel Order
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Timeline -->
+                <div class="card-footer bg-light">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="progress" style="width: 200px; height: 8px;">
+                                        {% set progress = 25 if order.status == 'Pending' else 50 if order.status == 'Processing' else 75 if order.status == 'Shipped' else 100 if order.status == 'Completed' else 0 %}
+                                        <div class="progress-bar bg-{{ 'warning' if progress < 100 else 'success' }}" 
+                                             style="width: {{ progress }}%"></div>
+                                    </div>
+                                    <small class="text-muted ms-2">
+                                        {% if order.status == 'Pending' %}
+                                            Order placed, awaiting confirmation
+                                        {% elif order.status == 'Processing' %}
+                                            Order is being prepared
+                                        {% elif order.status == 'Shipped' %}
+                                            Order has been shipped
+                                        {% elif order.status == 'Completed' %}
+                                            Order delivered successfully
+                                        {% else %}
+                                            {{ order.status }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-box me-1"></i>{{ order.order_items|length }} item(s)
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Order Summary Stats -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2">
+                            <h4 class="text-primary">{{ orders|length }}</h4>
+                            <p class="text-muted mb-0">Total Orders</p>
+                        </div>
+                        <div class="col-md-2">
+                            <h4 class="text-warning">{{ orders|selectattr('status', 'equalto', 'Pending')|list|length }}</h4>
+                            <p class="text-muted mb-0">Pending</p>
+                        </div>
+                        <div class="col-md-2">
+                            <h4 class="text-info">{{ orders|selectattr('status', 'equalto', 'Processing')|list|length }}</h4>
+                            <p class="text-muted mb-0">Processing</p>
+                        </div>
+                        <div class="col-md-2">
+                            <h4 class="text-success">{{ orders|selectattr('status', 'equalto', 'Completed')|list|length }}</h4>
+                            <p class="text-muted mb-0">Completed</p>
+                        </div>
+                        <div class="col-md-2">
+                            <h4 class="text-danger">{{ orders|selectattr('status', 'equalto', 'Cancelled')|list|length }}</h4>
+                            <p class="text-muted mb-0">Cancelled</p>
+                        </div>
+                        <div class="col-md-2">
+                            <h4 class="text-secondary">{{ orders|selectattr('status', 'equalto', 'Shipped')|list|length }}</h4>
+                            <p class="text-muted mb-0">Shipped</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- No Orders -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-shopping-cart text-muted" style="font-size: 5rem;"></i>
+                    <h3 class="mt-4 text-muted">No Orders Yet</h3>
+                    <p class="text-muted mb-4">You haven't placed any orders yet. Start shopping to see your orders here!</p>
+                    <a href="{{ url_for('customer_dashboard') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function cancelOrder(orderId) {
+    if (confirm('Are you sure you want to cancel this order? This action cannot be undone and will restore product stock.')) {
+        // Create a form and submit it to cancel the order
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/customer/cancel_order/${orderId}`;
+        
+        // Add CSRF protection if needed (Flask-WTF)
+        // const csrfToken = document.querySelector('meta[name=csrf-token]');
+        // if (csrfToken) {
+        //     const csrfInput = document.createElement('input');
+        //     csrfInput.type = 'hidden';
+        //     csrfInput.name = 'csrf_token';
+        //     csrfInput.value = csrfToken.getAttribute('content');
+        //     form.appendChild(csrfInput);
+        // }
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Initialize page animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation to order cards
+    const orderCards = document.querySelectorAll('.card');
+    orderCards.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add('fade-in');
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

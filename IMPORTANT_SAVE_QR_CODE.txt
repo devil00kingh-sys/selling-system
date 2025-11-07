@@ -1,0 +1,59 @@
+===============================================
+   🚨 IMPORTANT: SAVE YOUR PAYMENT QR CODE 🚨
+===============================================
+
+BEFORE YOU CAN DEPLOY, YOU MUST:
+
+1. Save the QR code image you uploaded to Cascade as: payment_qr.png
+
+2. Place it in this exact location:
+   static\images\payment_qr.png
+
+3. The complete path should be:
+   C:\Users\Rahul\OneDrive\Desktop\proj\mohit\mohit\selling_system\static\images\payment_qr.png
+
+===============================================
+   📋 HOW TO SAVE THE QR CODE
+===============================================
+
+Option 1: Manual Save
+   - Right-click the QR code image you uploaded
+   - Save it as "payment_qr.png"
+   - Move it to: static\images\payment_qr.png
+
+Option 2: Use PowerShell Script
+   - Run: .\save_qr.ps1
+   - Follow the instructions
+
+===============================================
+   ✅ VERIFY IT'S SAVED CORRECTLY
+===============================================
+
+Run this command to check:
+   Test-Path static\images\payment_qr.png
+
+If it returns "True", you're ready to deploy!
+
+===============================================
+   🚀 NEXT STEPS AFTER SAVING QR CODE
+===============================================
+
+1. Test locally (optional):
+   python app.py
+
+2. Commit to Git:
+   git add static/images/payment_qr.png
+   git commit -m "Add payment QR code"
+   git push
+
+3. Deploy to Vercel - See QUICKSTART.md or DEPLOYMENT.md
+
+===============================================
+   ⚠️ REMEMBER
+===============================================
+
+The QR code MUST be saved before deployment,
+otherwise customers won't see the payment option
+on their invoices!
+
+===============================================

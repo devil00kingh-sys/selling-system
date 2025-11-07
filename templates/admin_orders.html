@@ -1,0 +1,401 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Orders Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-gradient">
+                    <i class="fas fa-shopping-cart me-2"></i>Orders Management
+                </h2>
+                <div class="text-muted">
+                    <i class="fas fa-calendar me-1"></i>
+                    {{ current_date }}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">{{ total_orders }}</div>
+                        <div class="stats-label">Total Orders</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2rem;">
+                        <i class="fas fa-list"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="stats-card warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-warning">{{ pending_orders }}</div>
+                        <div class="stats-label">Pending</div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2rem;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="stats-card info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-info">{{ processing_orders }}</div>
+                        <div class="stats-label">Processing</div>
+                    </div>
+                    <div class="text-info" style="font-size: 2rem;">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="stats-card success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-success">{{ completed_orders }}</div>
+                        <div class="stats-label">Completed</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2rem;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="stats-card danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-danger">{{ cancelled_orders }}</div>
+                        <div class="stats-label">Cancelled</div>
+                    </div>
+                    <div class="text-danger" style="font-size: 2rem;">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search Orders</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="search" 
+                                       name="search" 
+                                       value="{{ search_query }}"
+                                       placeholder="Order ID, Customer name, or email">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="status" class="form-label">Filter by Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="all" {{ 'selected' if status_filter == 'all' }}>All Orders</option>
+                                <option value="Pending" {{ 'selected' if status_filter == 'Pending' }}>Pending</option>
+                                <option value="Processing" {{ 'selected' if status_filter == 'Processing' }}>Processing</option>
+                                <option value="Completed" {{ 'selected' if status_filter == 'Completed' }}>Completed</option>
+                                <option value="Cancelled" {{ 'selected' if status_filter == 'Cancelled' }}>Cancelled</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="payment" class="form-label">Filter by Payment</label>
+                            <select class="form-select" id="payment" name="payment">
+                                <option value="all" {{ 'selected' if payment_filter == 'all' }}>All Methods</option>
+                                <option value="UPI" {{ 'selected' if payment_filter == 'UPI' }}>UPI</option>
+                                <option value="COD" {{ 'selected' if payment_filter == 'COD' }}>COD</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-filter me-1"></i>Filter
+                            </button>
+                            <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment Method Statistics -->
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="card border-info">
+                <div class="card-body">
+                    <h6 class="card-title text-info">
+                        <i class="fas fa-qrcode me-1"></i>UPI Payments
+                    </h6>
+                    <h3 class="card-text">{{ upi_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-body">
+                    <h6 class="card-title text-success">
+                        <i class="fas fa-money-bill-wave me-1"></i>Cash on Delivery
+                    </h6>
+                    <h3 class="card-text">{{ cod_orders }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Orders Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Orders List
+                    </h5>
+                    <span class="badge bg-primary">{{ orders.total }} orders found</span>
+                </div>
+                <div class="card-body">
+                    {% if orders.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders.items %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ order.id }}</strong>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ order.customer.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ order.customer.email }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            {{ order.order_items|length }} items
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">₹{{ "%.2f"|format(order.total_amount) }}</strong>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{ order.order_date.strftime('%Y-%m-%d') }}
+                                            <br>
+                                            <small class="text-muted">{{ order.order_date.strftime('%H:%M') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if order.payment_method == 'UPI' %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-qrcode me-1"></i>UPI
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-money-bill-wave me-1"></i>COD
+                                        </span>
+                                        {% endif %}
+                                        {% if order.payment_status %}
+                                        <br><small class="text-muted">{{ order.payment_status }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'warning' if order.status == 'Pending' else 'info' if order.status == 'Processing' else 'success' if order.status == 'Completed' else 'danger' }}">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <!-- View Details Button -->
+                                            <a href="{{ url_for('admin_order_details', order_id=order.id) }}" 
+                                               class="btn btn-sm btn-outline-info" 
+                                               title="View Details">
+                                                <i class="fas fa-info-circle"></i>
+                                            </a>
+                                            
+                                            <!-- View Bill Button -->
+                                            <a href="{{ url_for('view_bill', order_id=order.id) }}" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               title="View Bill">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            
+                                            <!-- Status Update Dropdown -->
+                                            <div class="btn-group" role="group">
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                        data-bs-toggle="dropdown" 
+                                                        title="Update Status">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    {% for status in ['Pending', 'Processing', 'Completed', 'Cancelled'] %}
+                                                        {% if status != order.status %}
+                                                        <li>
+                                                            <form method="POST" 
+                                                                  action="{{ url_for('update_order_status', order_id=order.id) }}" 
+                                                                  style="display: inline;">
+                                                                <input type="hidden" name="status" value="{{ status }}">
+                                                                <button type="submit" 
+                                                                        class="dropdown-item">
+                                                                    <i class="fas fa-{{ 'clock' if status == 'Pending' else 'cog' if status == 'Processing' else 'check' if status == 'Completed' else 'times' }} me-2"></i>
+                                                                    Mark as {{ status }}
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                            
+                                            <!-- Delete Button -->
+                                            <form method="POST" 
+                                                  action="{{ url_for('delete_order', order_id=order.id) }}" 
+                                                  style="display: inline;"
+                                                  onsubmit="return confirm('Are you sure you want to delete Order #{{ order.id }}? This action cannot be undone and will restore product stock.')">
+                                                <button type="submit" 
+                                                        class="btn btn-sm btn-outline-danger" 
+                                                        title="Delete Order">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if orders.pages > 1 %}
+                    <nav aria-label="Orders pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if orders.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin_orders', page=orders.prev_num, status=status_filter, search=search_query) }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for page_num in orders.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != orders.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin_orders', page=page_num, status=status_filter, search=search_query) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                    {% endif %}
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if orders.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin_orders', page=orders.next_num, status=status_filter, search=search_query) }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-shopping-cart text-muted" style="font-size: 4rem;"></i>
+                        <h4 class="text-muted mt-3">No Orders Found</h4>
+                        <p class="text-muted">
+                            {% if search_query or status_filter != 'all' %}
+                                No orders match your current filters. Try adjusting your search criteria.
+                            {% else %}
+                                No orders have been placed yet.
+                            {% endif %}
+                        </p>
+                        {% if search_query or status_filter != 'all' %}
+                        <a href="{{ url_for('admin_orders') }}" class="btn btn-primary">
+                            <i class="fas fa-times me-2"></i>Clear Filters
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh page every 30 seconds for real-time updates
+    let autoRefresh = setInterval(function() {
+        if (document.visibilityState === 'visible') {
+            location.reload();
+        }
+    }, 30000);
+    
+    // Clear auto-refresh when page is not visible
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+            clearInterval(autoRefresh);
+        } else {
+            autoRefresh = setInterval(function() {
+                location.reload();
+            }, 30000);
+        }
+    });
+    
+    // Status updates now happen without confirmation
+});
+</script>
+{% endblock %}

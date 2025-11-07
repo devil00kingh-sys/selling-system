@@ -1,0 +1,132 @@
+================================================================
+   DEPLOY WITHOUT GIT - ALTERNATIVE METHOD
+================================================================
+
+Since Git is not installed, here's how to deploy using GitHub Desktop
+or direct upload.
+
+================================================================
+OPTION A: GITHUB DESKTOP (EASIEST)
+================================================================
+
+STEP 1: Install GitHub Desktop
+   Download: https://desktop.github.com/
+   Install and sign in with: devil00kingh-sys
+
+STEP 2: Add Your Project
+   1. Open GitHub Desktop
+   2. File > Add Local Repository
+   3. Browse to: C:\Users\Rahul\OneDrive\Desktop\proj\mohit\mohit\selling_system
+   4. Click "Add Repository"
+
+STEP 3: Publish to GitHub
+   1. Click "Publish repository"
+   2. Name: selling-system
+   3. Make sure "Keep this code private" is UNCHECKED (make it PUBLIC)
+   4. Click "Publish Repository"
+   
+   Your code is now on GitHub!
+
+STEP 4: Deploy to Vercel
+   1. Go to: https://vercel.com
+   2. Sign in with GitHub (devil00kingh-sys)
+   3. New Project > Import "selling-system"
+   4. Add environment variables:
+      - FLASK_ENV = production
+      - SECRET_KEY = 8dde953c0beeb57426e017e2402402546b8d0a3a0871ae3e90f43314580c29ff
+      - DATABASE_URL = (from Supabase)
+   5. Click Deploy
+
+
+================================================================
+OPTION B: DIRECT FILE UPLOAD TO GITHUB
+================================================================
+
+STEP 1: Create GitHub Repository
+   1. Go to: https://github.com/new
+   2. Repository name: selling-system
+   3. Make it PUBLIC
+   4. Check "Add a README file"
+   5. Click "Create repository"
+
+STEP 2: Upload Files
+   1. On the repository page, click "Add file" > "Upload files"
+   2. Drag ALL files from your project folder
+   3. Or click "choose your files" and select all
+   4. Scroll down and click "Commit changes"
+
+STEP 3: Deploy to Vercel
+   (Same as Option A, Step 4)
+
+
+================================================================
+OPTION C: USE VERCEL CLI (IF YOU HAVE NODE.JS)
+================================================================
+
+If you have Node.js installed:
+
+STEP 1: Install Vercel CLI
+   npm install -g vercel
+
+STEP 2: Login
+   vercel login
+
+STEP 3: Deploy
+   cd C:\Users\Rahul\OneDrive\Desktop\proj\mohit\mohit\selling_system
+   vercel
+
+STEP 4: Add Environment Variables
+   vercel env add FLASK_ENV
+   vercel env add SECRET_KEY
+   vercel env add DATABASE_URL
+
+STEP 5: Deploy to Production
+   vercel --prod
+
+
+================================================================
+⚠️ CRITICAL: SAVE QR CODE FIRST!
+================================================================
+
+Regardless of method, you MUST save your QR code first:
+Location: static\images\payment_qr.png
+
+Without it, UPI payments won't work!
+
+
+================================================================
+RECOMMENDED: INSTALL GIT
+================================================================
+
+For future projects and better control, install Git:
+https://git-scm.com/download/win
+
+But you can deploy NOW using GitHub Desktop or direct upload!
+
+
+================================================================
+ENVIRONMENT VARIABLES NEEDED
+================================================================
+
+FLASK_ENV
+production
+
+SECRET_KEY
+8dde953c0beeb57426e017e2402402546b8d0a3a0871ae3e90f43314580c29ff
+
+DATABASE_URL
+(Get from Supabase: https://supabase.com)
+
+
+================================================================
+NEXT STEPS AFTER UPLOAD
+================================================================
+
+1. ✅ Upload code to GitHub (using any method above)
+2. Get DATABASE_URL from Supabase
+3. Deploy on Vercel with environment variables
+4. Test your live site
+5. Login and change admin password
+
+
+================================================================

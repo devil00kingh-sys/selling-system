@@ -1,0 +1,221 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Browse Products - Selling System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" class="form-control" id="productSearch" 
+                       placeholder="Search products..." onkeyup="searchProducts()">
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary active" onclick="filterProducts('all')">
+                    All Products
+                </button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterProducts('in-stock')">
+                    In Stock
+                </button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterProducts('low-stock')">
+                    Low Stock
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products Grid -->
+    <div class="row g-4" id="productsGrid">
+        {% for product in products %}
+        <div class="col-xl-3 col-lg-4 col-md-6 product-item" 
+             data-stock="{{ product.stock }}" 
+             data-name="{{ product.name.lower() }}">
+            <div class="card product-card h-100">
+                {% if product.image %}
+                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" 
+                     class="card-img-top" alt="{{ product.name }}">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        {{ product.description[:100] if product.description else 'No description available' }}
+                        {% if product.description and product.description|length > 100 %}...{% endif %}
+                    </p>
+                    
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="product-price h5 mb-0 text-success">
+                                ₹{{ "%.2f"|format(product.price) }}
+                            </span>
+                            <span class="product-stock text-muted">
+                                <i class="fas fa-cubes me-1"></i>
+                                {{ product.stock }} available
+                            </span>
+                        </div>
+                        
+                        <!-- Login Required for Purchase -->
+                        <div class="d-grid">
+                            <button class="btn btn-primary" onclick="showLoginModal()">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login to Buy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if product.stock <= 5 and product.stock > 0 %}
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-warning">Low Stock</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if not products %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-box-open text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="mt-3 text-muted">No Products Available</h4>
+                    <p class="text-muted">Check back later for new products!</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Quick Stats -->
+    {% if products %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <h4 class="text-primary">{{ products|length }}</h4>
+                            <p class="text-muted mb-0">Products Available</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h4 class="text-success">{{ products|selectattr('stock', 'gt', 0)|list|length }}</h4>
+                            <p class="text-muted mb-0">In Stock</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h4 class="text-info">Free Shipping</h4>
+                            <p class="text-muted mb-0">On All Orders</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Login Required</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fas fa-lock text-primary" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">Please Login to Continue</h4>
+                <p class="text-muted">You need to login or register to add items to cart and make purchases.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ url_for('customer_login') }}" class="btn btn-primary">
+                    <i class="fas fa-user me-2"></i>Customer Login
+                </a>
+                <a href="{{ url_for('admin_login') }}" class="btn btn-secondary">
+                    <i class="fas fa-user-shield me-2"></i>Admin Login
+                </a>
+                <a href="{{ url_for('customer_register') }}" class="btn btn-success">
+                    <i class="fas fa-user-plus me-2"></i>Register
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Show login modal when trying to buy
+function showLoginModal() {
+    const modal = new bootstrap.Modal(document.getElementById('loginModal'));
+    modal.show();
+}
+
+// Search products
+function searchProducts() {
+    const searchTerm = document.getElementById('productSearch').value.toLowerCase();
+    const productItems = document.querySelectorAll('.product-item');
+    
+    productItems.forEach(item => {
+        const productName = item.getAttribute('data-name');
+        const productCard = item.querySelector('.card-text').textContent.toLowerCase();
+        
+        if (productName.includes(searchTerm) || productCard.includes(searchTerm)) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// Filter products
+function filterProducts(filter) {
+    const productItems = document.querySelectorAll('.product-item');
+    const filterButtons = document.querySelectorAll('.btn-group button');
+    
+    // Update active button
+    filterButtons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    productItems.forEach(item => {
+        const stock = parseInt(item.getAttribute('data-stock'));
+        let show = false;
+        
+        switch(filter) {
+            case 'all':
+                show = true;
+                break;
+            case 'in-stock':
+                show = stock > 0;
+                break;
+            case 'low-stock':
+                show = stock > 0 && stock <= 5;
+                break;
+        }
+        
+        item.style.display = show ? '' : 'none';
+    });
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Add animation to product cards
+    const cards = document.querySelectorAll('.product-card');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add('fade-in');
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

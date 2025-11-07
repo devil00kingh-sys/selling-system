@@ -1,0 +1,106 @@
+================================================================
+   COPY AND RUN THESE COMMANDS - IN ORDER
+================================================================
+
+GitHub Username: devil00kingh-sys
+Repository: (Create new one called "selling-system")
+
+================================================================
+STEP 1: CREATE GITHUB REPOSITORY
+================================================================
+
+1. Go to: https://github.com/new
+2. Repository name: selling-system
+3. Make it PUBLIC
+4. DO NOT add README, .gitignore, or license
+5. Click "Create repository"
+
+
+================================================================
+STEP 2: INITIALIZE GIT AND PUSH
+================================================================
+
+Open PowerShell in your project folder and run these commands
+ONE BY ONE:
+
+cd C:\Users\Rahul\OneDrive\Desktop\proj\mohit\mohit\selling_system
+
+git init
+
+git add .
+
+git commit -m "Initial commit: Complete selling system"
+
+git remote add origin https://github.com/devil00kingh-sys/selling-system.git
+
+git branch -M main
+
+git push -u origin main
+
+
+================================================================
+STEP 3: GET DATABASE (SUPABASE)
+================================================================
+
+1. Go to: https://supabase.com
+2. Sign in with GitHub (devil00kingh-sys)
+3. Create new project
+4. Copy DATABASE_URL from Settings > Database > Connection string
+
+
+================================================================
+STEP 4: GENERATE SECRET KEY
+================================================================
+
+Run this command:
+
+python -c "import secrets; print(secrets.token_hex(32))"
+
+Copy the output!
+
+
+================================================================
+STEP 5: DEPLOY TO VERCEL
+================================================================
+
+1. Go to: https://vercel.com
+2. Sign in with GitHub (devil00kingh-sys)
+3. New Project > Import: selling-system
+4. Add Environment Variables:
+
+   FLASK_ENV
+   production
+
+   SECRET_KEY
+   (paste the key from Step 4)
+
+   DATABASE_URL
+   (paste the URL from Step 3)
+
+5. Click Deploy
+
+
+================================================================
+STEP 6: TEST YOUR SITE
+================================================================
+
+Visit: https://selling-system-xxxxx.vercel.app
+Login: admin@shop.com / admin123
+CHANGE PASSWORD!
+
+
+================================================================
+IF QR CODE IS MISSING
+================================================================
+
+Make sure you saved it first:
+static\images\payment_qr.png
+
+Then:
+
+git add static\images\payment_qr.png
+git commit -m "Add payment QR code"
+git push
+
+
+================================================================

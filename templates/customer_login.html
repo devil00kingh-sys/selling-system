@@ -1,0 +1,232 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Customer Login - Selling System{% endblock %}
+
+{% block extra_head %}
+<style>
+    .customer-login-page {
+        background: #ffffff;
+        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+    }
+    
+    .login-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    
+    .login-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .login-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        padding: 2rem;
+        text-align: center;
+        border: none;
+    }
+    
+    .login-header h4 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+    
+    .login-body {
+        padding: 2.5rem;
+    }
+    
+    .form-label {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+    
+    .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        background: white;
+    }
+    
+    .btn-login {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+    }
+    
+    .login-footer {
+        background: #f8f9fa;
+        padding: 1.5rem 2rem;
+        text-align: center;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .login-footer p {
+        color: #6c757d;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(23, 162, 184, 0.3);
+        color: white;
+    }
+    
+    .footer-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+    }
+    
+    .btn-secondary-custom {
+        background: #6c757d;
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        color: white;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-secondary-custom:hover {
+        background: #5a6268;
+        transform: translateY(-1px);
+        color: white;
+    }
+    
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        color: white;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-primary-custom:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        color: white;
+    }
+    
+    .icon-style {
+        margin-right: 0.5rem;
+        opacity: 0.8;
+    }
+    
+    hr {
+        border: none;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #dee2e6, transparent);
+        margin: 1.5rem 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="customer-login-page">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-md-6 col-lg-5">
+                <div class="login-card">
+                    <div class="login-header">
+                        <h4>
+                            <i class="fas fa-shopping-bag icon-style"></i>Customer Login
+                        </h4>
+                    </div>
+                    <div class="login-body">
+                        <form method="POST" class="needs-validation" novalidate>
+                            <div class="mb-4">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope icon-style"></i>Email Address
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" required placeholder="Enter your email address">
+                                <div class="invalid-feedback">
+                                    Please provide a valid email address.
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock icon-style"></i>Password
+                                </label>
+                                <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
+                                <div class="invalid-feedback">
+                                    Please provide your password.
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-login">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="login-footer">
+                        <p>Don't have an account?</p>
+                        <a href="{{ url_for('customer_register') }}" class="btn-register">
+                            <i class="fas fa-user-plus me-2"></i>Register Now
+                        </a>
+                        <hr>
+                        <div class="footer-buttons">
+                            <a href="{{ url_for('public_products') }}" class="btn-secondary-custom">
+                                <i class="fas fa-arrow-left me-1"></i>Browse Products
+                            </a>
+                            <a href="{{ url_for('admin_login') }}" class="btn-primary-custom">
+                                <i class="fas fa-user-shield me-1"></i>Admin Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

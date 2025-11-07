@@ -1,0 +1,123 @@
+================================================================
+   VERCEL DEPLOYMENT - QUICK COMMAND REFERENCE
+================================================================
+
+STEP 1: SAVE QR CODE
+--------------------
+Save your QR code image to:
+static\images\payment_qr.png
+
+Verify:
+Test-Path static\images\payment_qr.png
+
+
+STEP 2: COMMIT CODE TO GIT
+---------------------------
+git init
+git add .
+git commit -m "Initial commit - Ready for Vercel deployment"
+
+
+STEP 3: PUSH TO GITHUB
+-----------------------
+# Create a new repo on GitHub first, then:
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git branch -M main
+git push -u origin main
+
+
+STEP 4: GET DATABASE (Choose one)
+----------------------------------
+Supabase: https://supabase.com
+Railway: https://railway.app
+Neon: https://neon.tech
+
+Copy your DATABASE_URL (looks like):
+postgresql://user:password@host:5432/database
+
+
+STEP 5: GENERATE SECRET KEY
+----------------------------
+python -c "import secrets; print(secrets.token_hex(32))"
+
+Copy the output - you'll need it for Vercel!
+
+
+STEP 6: DEPLOY TO VERCEL
+-------------------------
+Go to: https://vercel.com
+1. Sign in with GitHub
+2. Click "New Project"
+3. Import your GitHub repo
+4. Add Environment Variables:
+   - FLASK_ENV = production
+   - SECRET_KEY = (paste from step 5)
+   - DATABASE_URL = (paste from step 4)
+5. Click "Deploy"
+
+
+STEP 7: TEST YOUR APP
+----------------------
+Visit: https://your-project.vercel.app
+Login: admin@shop.com / admin123
+CHANGE PASSWORD IMMEDIATELY!
+
+
+================================================================
+   TROUBLESHOOTING COMMANDS
+================================================================
+
+Check if QR exists:
+Test-Path static\images\payment_qr.png
+
+Check Git status:
+git status
+
+View Git files:
+git ls-files
+
+Check if QR is in Git:
+git ls-files | findstr payment_qr
+
+Add QR to Git (if missing):
+git add static\images\payment_qr.png
+git commit -m "Add payment QR code"
+git push
+
+
+================================================================
+   ENVIRONMENT VARIABLES FOR VERCEL
+================================================================
+
+FLASK_ENV
+production
+
+SECRET_KEY
+(Generate with command above)
+
+DATABASE_URL
+postgresql://postgres:[PASSWORD]@[HOST]:5432/postgres
+
+
+================================================================
+   AFTER DEPLOYMENT
+================================================================
+
+1. Visit your site
+2. Login to admin panel
+3. Change admin password
+4. Test UPI payment with QR code
+5. Test COD payment
+6. Verify admin features work
+
+
+================================================================
+   DEFAULT CREDENTIALS (CHANGE IMMEDIATELY!)
+================================================================
+
+Admin:
+Email: admin@shop.com
+Password: admin123
+
+
+================================================================

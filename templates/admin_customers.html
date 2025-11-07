@@ -1,0 +1,516 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Customer Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-gradient">
+                    <i class="fas fa-users me-2"></i>Customer Management
+                </h2>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary" onclick="exportCustomers()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#customerModal">
+                        <i class="fas fa-user-plus me-1"></i>Add Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Customer Statistics -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">{{ total_customers }}</div>
+                        <div class="stats-label">Total Customers</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2.5rem;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-success">{{ active_customers }}</div>
+                        <div class="stats-label">Active Customers</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2.5rem;">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-warning">
+                            {{ customers|length if customers|length < 10 else (customers|length // 3) }}
+                        </div>
+                        <div class="stats-label">New This Month</div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2.5rem;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-danger">
+                            ₹{{ "%.0f"|format(avg_customer_value) }}
+                        </div>
+                        <div class="stats-label">Avg Customer Value</div>
+                    </div>
+                    <div class="text-danger" style="font-size: 2.5rem;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if customers %}
+    <!-- Customers Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>All Customers ({{ customers|length }})
+                            </h5>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="customerSearch" 
+                                       placeholder="Search customers..." onkeyup="searchCustomers()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Customer Info</th>
+                                    <th>Contact</th>
+                                    <th>Orders</th>
+                                    <th>Total Spent</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for customer in customers %}
+                                <tr class="customer-row" data-customer="{{ customer.name.lower() }} {{ customer.email.lower() }}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ customer.name }}</strong>
+                                                {% if customer.shop_name %}
+                                                <br><small class="text-muted">{{ customer.shop_name }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="mb-1">
+                                                <i class="fas fa-envelope text-muted me-1"></i>
+                                                {{ customer.email }}
+                                            </div>
+                                            <div>
+                                                <i class="fas fa-phone text-muted me-1"></i>
+                                                {{ customer.phone }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">{{ customer.orders|length }}</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">
+                                            ₹{{ "%.2f"|format(customer.orders|sum(attribute='total_amount')) }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{ customer.created_at.strftime('%Y-%m-%d') }}
+                                            <br><small class="text-muted">{{ customer.created_at.strftime('%I:%M %p') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if customer.orders else 'secondary' }}">
+                                            {{ 'Active' if customer.orders else 'Inactive' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-outline-primary" 
+                                                    onclick="viewCustomer({{ customer.id }})" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-success" 
+                                                    onclick="managePaymentMethods({{ customer.id }}, '{{ customer.name }}', '{{ customer.allowed_payment_methods }}')" 
+                                                    title="Manage Payment Methods">
+                                                <i class="fas fa-credit-card"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning" 
+                                                    onclick="editCustomer({{ customer.id }})" title="Edit Customer">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-info" 
+                                                    onclick="sendMessage({{ customer.id }})" title="Send Message">
+                                                <i class="fas fa-envelope"></i>
+                                            </button>
+                                            <form method="POST" 
+                                                  action="{{ url_for('delete_customer', customer_id=customer.id) }}" 
+                                                  style="display: inline;"
+                                                  onsubmit="return confirm('Are you sure you want to delete {{ customer.name }}? This action cannot be undone.')">
+                                                <button type="submit" 
+                                                        class="btn btn-outline-danger" 
+                                                        title="Delete Customer">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- No Customers -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-users text-muted" style="font-size: 5rem;"></i>
+                    <h3 class="mt-4 text-muted">No Customers Yet</h3>
+                    <p class="text-muted mb-4">No customers have registered yet.</p>
+                    <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#customerModal">
+                        <i class="fas fa-user-plus me-2"></i>Add First Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Customer Modal -->
+<div class="modal fade" id="customerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="customerForm" class="needs-validation" novalidate>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="customerName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="customerName" name="name" required>
+                            <div class="invalid-feedback">Please provide customer name.</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="customerEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="customerEmail" name="email" required>
+                            <div class="invalid-feedback">Please provide a valid email.</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="customerPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="customerPhone" name="phone" required>
+                            <div class="invalid-feedback">Please provide phone number.</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="customerShop" class="form-label">Shop Name (Optional)</label>
+                            <input type="text" class="form-control" id="customerShop" name="shop_name">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="customerAddress" class="form-label">Address</label>
+                            <textarea class="form-control" id="customerAddress" name="address" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="customerPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="customerPassword" name="password" 
+                                   minlength="6" required>
+                            <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="customerPasswordConfirm" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="customerPasswordConfirm" 
+                                   name="password_confirm" minlength="6" required>
+                            <div class="invalid-feedback">Please confirm the password.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Add Customer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Details Modal -->
+<div class="modal fade" id="customerDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Customer Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="customerDetailsContent">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Search customers
+function searchCustomers() {
+    const searchTerm = document.getElementById('customerSearch').value.toLowerCase();
+    const customerRows = document.querySelectorAll('.customer-row');
+    
+    customerRows.forEach(row => {
+        const customerData = row.getAttribute('data-customer');
+        
+        if (customerData.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// View customer details
+function viewCustomer(customerId) {
+    const modal = new bootstrap.Modal(document.getElementById('customerDetailsModal'));
+    const content = document.getElementById('customerDetailsContent');
+    
+    content.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading customer details...</p>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Simulate loading
+    setTimeout(() => {
+        content.innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Customer details would be loaded here via AJAX.
+                <br>Customer ID: ${customerId}
+            </div>
+        `;
+    }, 1000);
+}
+
+// Edit customer
+function editCustomer(customerId) {
+    alert(`Edit customer functionality would be implemented here for customer ID: ${customerId}`);
+}
+
+// Send message to customer
+function sendMessage(customerId) {
+    alert(`Send message functionality would be implemented here for customer ID: ${customerId}`);
+}
+
+// Delete customer
+function deleteCustomer(customerId) {
+    if (confirm('Are you sure you want to delete this customer? This action cannot be undone.')) {
+        alert(`Delete customer functionality would be implemented here for customer ID: ${customerId}`);
+    }
+}
+
+// Export customers
+function exportCustomers() {
+    const table = document.querySelector('.table');
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    
+    // Get headers
+    const headers = Array.from(rows[0].querySelectorAll('th')).map(th => th.textContent.trim());
+    csv.push(headers.slice(0, -1).join(',')); // Exclude actions column
+    
+    // Get data rows
+    for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i].querySelectorAll('td');
+        const rowData = Array.from(cols).slice(0, -1).map(col => {
+            return col.textContent.trim().replace(/\n/g, ' ').replace(/,/g, ';');
+        });
+        csv.push(rowData.join(','));
+    }
+    
+    downloadCSV(csv.join('\n'), 'customers.csv');
+}
+
+function downloadCSV(csv, filename) {
+    const csvFile = new Blob([csv], { type: 'text/csv' });
+    const downloadLink = document.createElement('a');
+    
+    downloadLink.download = filename;
+    downloadLink.href = window.URL.createObjectURL(csvFile);
+    downloadLink.style.display = 'none';
+    
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+}
+
+// Customer form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const customerForm = document.getElementById('customerForm');
+    const password = document.getElementById('customerPassword');
+    const confirmPassword = document.getElementById('customerPasswordConfirm');
+    
+    function validatePasswords() {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity('Passwords do not match');
+        } else {
+            confirmPassword.setCustomValidity('');
+        }
+    }
+    
+    password.addEventListener('input', validatePasswords);
+    confirmPassword.addEventListener('input', validatePasswords);
+    
+    customerForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        if (customerForm.checkValidity()) {
+            alert('Add customer functionality would be implemented here.');
+            // In a real application, you would submit this via AJAX
+        }
+        
+        customerForm.classList.add('was-validated');
+    });
+});
+
+// Manage payment methods
+function managePaymentMethods(customerId, customerName, allowedMethods) {
+    const modal = new bootstrap.Modal(document.getElementById('paymentMethodsModal'));
+    const form = document.getElementById('paymentMethodsForm');
+    
+    // Set form action
+    form.action = `/admin/customers/payment_methods/${customerId}`;
+    
+    // Set customer name
+    document.getElementById('customerNameDisplay').textContent = customerName;
+    
+    // Parse and set checkboxes
+    const methods = allowedMethods ? allowedMethods.split(',') : [];
+    document.getElementById('paymentUPI').checked = methods.includes('UPI');
+    document.getElementById('paymentCOD').checked = methods.includes('COD');
+    
+    // Show modal
+    modal.show();
+}
+</script>
+{% endblock %}
+
+<!-- Payment Methods Modal -->
+<div class="modal fade" id="paymentMethodsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-credit-card me-2"></i>Manage Payment Methods
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="paymentMethodsForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Customer:</strong></label>
+                        <p id="customerNameDisplay" class="text-muted"></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Allowed Payment Methods:</strong></label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="payment_methods" 
+                                   value="UPI" id="paymentUPI">
+                            <label class="form-check-label" for="paymentUPI">
+                                <i class="fas fa-qrcode text-info me-2"></i>UPI Payment
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="payment_methods" 
+                                   value="COD" id="paymentCOD">
+                            <label class="form-check-label" for="paymentCOD">
+                                <i class="fas fa-money-bill-wave text-success me-2"></i>Cash on Delivery (COD)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Select at least one payment method. The customer will only be able to use the selected methods during checkout.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

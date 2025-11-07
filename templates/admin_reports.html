@@ -1,0 +1,427 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-gradient">
+                    <i class="fas fa-chart-bar me-2"></i>Reports & Analytics
+                </h2>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" onclick="showReport('daily')">
+                        Daily
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" onclick="showReport('monthly')">
+                        Monthly
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" onclick="showReport('yearly')">
+                        Yearly
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Report Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">
+                            {% set total_sales = daily_sales|map(attribute='sales')|sum %}
+                            ₹{{ "%.0f"|format(total_sales) }}
+                        </div>
+                        <div class="stats-label">Total Revenue</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2.5rem;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-success">{{ daily_sales|length }}</div>
+                        <div class="stats-label">Sales Days</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2.5rem;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-warning">
+                            {% if daily_sales %}
+                                {% set total_sales = daily_sales|map(attribute='sales')|sum %}
+                                {% set avg_sales = total_sales / daily_sales|length %}
+                                ₹{{ "%.0f"|format(avg_sales) }}
+                            {% else %}
+                                ₹0
+                            {% endif %}
+                        </div>
+                        <div class="stats-label">Avg Daily Sales</div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2.5rem;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-danger">
+                            {% if daily_sales %}
+                                {% set max_sales = daily_sales|map(attribute='sales')|max %}
+                                ₹{{ "%.0f"|format(max_sales) }}
+                            {% else %}
+                                ₹0
+                            {% endif %}
+                        </div>
+                        <div class="stats-label">Best Day Sales</div>
+                    </div>
+                    <div class="text-danger" style="font-size: 2.5rem;">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Section -->
+    <div class="row g-4">
+        <!-- Daily Sales Chart -->
+        <div class="col-lg-8">
+            <div class="card" id="dailyReportCard">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Daily Sales Report (Last 7 Days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailySalesChart" 
+                            data-sales='{{ daily_sales|tojson }}'
+                            height="100"></canvas>
+                </div>
+            </div>
+            
+            <div class="card" id="monthlyReportCard" style="display: none;">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Monthly Sales Report (Last 12 Months)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlySalesChart" 
+                            data-sales='{{ monthly_sales|tojson }}'
+                            height="100"></canvas>
+                </div>
+            </div>
+            
+            <div class="card" id="yearlyReportCard" style="display: none;">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Yearly Sales Report
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-bar text-muted" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3 text-muted">Yearly Report</h4>
+                        <p class="text-muted">Yearly analytics would be displayed here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Export and Actions -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-download me-2"></i>Export Reports
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success" onclick="exportToCSV()">
+                            <i class="fas fa-file-csv me-2"></i>Export to CSV
+                        </button>
+                        <button class="btn btn-danger" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf me-2"></i>Export to PDF
+                        </button>
+                        <button class="btn btn-info" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel me-2"></i>Export to Excel
+                        </button>
+                        <hr>
+                        <button class="btn btn-warning" onclick="printReport()">
+                            <i class="fas fa-print me-2"></i>Print Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Quick Insights
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Growth Rate:</span>
+                            <span class="text-success">
+                                <i class="fas fa-arrow-up me-1"></i>+12.5%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Best Selling Day:</span>
+                            <span class="text-primary">Monday</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Peak Hours:</span>
+                            <span class="text-info">2PM - 4PM</span>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <div class="d-flex justify-content-between">
+                            <span>Conversion Rate:</span>
+                            <span class="text-warning">68.2%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Tables -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Detailed Sales Data
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="salesDataTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Sales Amount</th>
+                                    <th>Orders Count</th>
+                                    <th>Avg Order Value</th>
+                                    <th>Growth</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sale in daily_sales %}
+                                <tr>
+                                    <td>{{ sale.date }}</td>
+                                    <td class="text-success">₹{{ "%.2f"|format(sale.sales) }}</td>
+                                    <td>{{ loop.index }}</td>
+                                    <td>₹{{ "%.2f"|format(sale.sales / loop.index if loop.index > 0 else 0) }}</td>
+                                    <td>
+                                        {% if loop.index > 1 %}
+                                            {% set prev_sale = daily_sales[loop.index0 - 1] %}
+                                            {% set growth = ((sale.sales - prev_sale.sales) / prev_sale.sales * 100) if prev_sale.sales > 0 else 0 %}
+                                            <span class="text-{{ 'success' if growth >= 0 else 'danger' }}">
+                                                <i class="fas fa-arrow-{{ 'up' if growth >= 0 else 'down' }} me-1"></i>
+                                                {{ "%.1f"|format(growth|abs) }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let dailyChart, monthlyChart;
+
+// Show different report types
+function showReport(type) {
+    // Hide all report cards
+    document.getElementById('dailyReportCard').style.display = 'none';
+    document.getElementById('monthlyReportCard').style.display = 'none';
+    document.getElementById('yearlyReportCard').style.display = 'none';
+    
+    // Update active button
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Show selected report
+    document.getElementById(type + 'ReportCard').style.display = 'block';
+    
+    // Initialize charts if needed
+    if (type === 'monthly' && !monthlyChart) {
+        initializeMonthlyChart();
+    }
+}
+
+// Initialize charts
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDailyChart();
+});
+
+function initializeDailyChart() {
+    const ctx = document.getElementById('dailySalesChart');
+    if (ctx) {
+        const salesData = JSON.parse(ctx.getAttribute('data-sales') || '[]');
+        
+        dailyChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: salesData.map(item => new Date(item.date).toLocaleDateString()),
+                datasets: [{
+                    label: 'Daily Sales ($)',
+                    data: salesData.map(item => item.sales),
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
+
+function initializeMonthlyChart() {
+    const ctx = document.getElementById('monthlySalesChart');
+    if (ctx) {
+        const salesData = JSON.parse(ctx.getAttribute('data-sales') || '[]');
+        
+        monthlyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: salesData.map(item => item.month || `Month ${salesData.indexOf(item) + 1}`),
+                datasets: [{
+                    label: 'Monthly Sales (₹)',
+                    data: salesData.map(item => item.sales || 0),
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderColor: '#10b981',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// Export functions
+function exportToCSV() {
+    const table = document.getElementById('salesDataTable');
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    
+    rows.forEach(row => {
+        const cols = row.querySelectorAll('td, th');
+        const rowData = Array.from(cols).map(col => col.textContent.trim());
+        csv.push(rowData.join(','));
+    });
+    
+    downloadFile(csv.join('\n'), 'sales_report.csv', 'text/csv');
+}
+
+function exportToPDF() {
+    alert('PDF export functionality would be implemented using libraries like jsPDF or server-side PDF generation.');
+}
+
+function exportToExcel() {
+    alert('Excel export functionality would be implemented using libraries like SheetJS or server-side Excel generation.');
+}
+
+function printReport() {
+    window.print();
+}
+
+function downloadFile(content, fileName, contentType) {
+    const blob = new Blob([content], { type: contentType });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

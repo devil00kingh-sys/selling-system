@@ -1,0 +1,269 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Invoice #{{ order.id }} - Selling System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="bill-container">
+        <!-- Bill Header -->
+        <div class="bill-header">
+            <div class="row">
+                <div class="col-md-6">
+                    <h1 class="bill-title">
+                        <i class="fas fa-receipt me-2"></i>INVOICE
+                    </h1>
+                    <p class="text-muted mb-0">Professional Selling System</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h4>Invoice #{{ order.id }}</h4>
+                    <p class="mb-1"><strong>Date:</strong> {{ order.order_date.strftime('%B %d, %Y') }}</p>
+                    <p class="mb-0"><strong>Time:</strong> {{ order.order_date.strftime('%I:%M %p') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Customer Information -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="fas fa-user me-2"></i>Bill To</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>{{ order.customer.name }}</strong></p>
+                        {% if order.customer.shop_name %}
+                        <p class="mb-1">{{ order.customer.shop_name }}</p>
+                        {% endif %}
+                        <p class="mb-1">{{ order.customer.phone }}</p>
+                        <p class="mb-1">{{ order.customer.email }}</p>
+                        {% if order.customer.address %}
+                        <p class="mb-0">{{ order.customer.address }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="fas fa-store me-2"></i>From</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Professional Selling System</strong></p>
+                        <p class="mb-1">123 Business Street</p>
+                        <p class="mb-1">City, State 12345</p>
+                        <p class="mb-1">Phone: (555) 123-4567</p>
+                        <p class="mb-0">Email: admin@shop.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Items -->
+        <div class="bill-table">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Product Name</th>
+                            <th class="text-center">Quantity</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.order_items %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <strong>{{ item.product.name }}</strong>
+                                {% if item.product.description %}
+                                <br><small class="text-muted">{{ item.product.description[:50] }}{% if item.product.description|length > 50 %}...{% endif %}</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">₹{{ "%.2f"|format(item.price) }}</td>
+                            <td class="text-end"><strong>₹{{ "%.2f"|format(item.quantity * item.price) }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" class="text-end"><strong>Subtotal:</strong></td>
+                            <td class="text-end"><strong>₹{{ "%.2f"|format(order.total_amount) }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="text-end">Tax (0%):</td>
+                            <td class="text-end">₹0.00</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="text-end">Shipping:</td>
+                            <td class="text-end">Free</td>
+                        </tr>
+                        <tr class="table-success">
+                            <td colspan="4" class="text-end"><strong>TOTAL AMOUNT:</strong></td>
+                            <td class="text-end"><strong class="h5">₹{{ "%.2f"|format(order.total_amount) }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Order Status -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6><i class="fas fa-info-circle me-2"></i>Order Status</h6>
+                        <span class="badge bg-{{ 'warning' if order.status == 'Pending' else 'success' if order.status == 'Completed' else 'info' }} fs-6">
+                            {{ order.status }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6><i class="fas fa-credit-card me-2"></i>Payment Method</h6>
+                        <p class="mb-0">
+                            {% if order.payment_method == 'UPI' %}
+                            <span class="badge bg-info fs-6">UPI Payment</span>
+                            {% else %}
+                            <span class="badge bg-warning fs-6">Cash on Delivery (COD)</span>
+                            {% endif %}
+                        </p>
+                        {% if order.payment_status %}
+                        <p class="mt-2 mb-0"><strong>Payment Status:</strong> 
+                            <span class="badge bg-{{ 'success' if order.payment_status == 'Paid' else 'warning' if order.payment_status == 'Pending' else 'danger' }}">
+                                {{ order.payment_status }}
+                            </span>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment QR Code - Show only for UPI payments -->
+        {% if order.payment_method == 'UPI' %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card border-info">
+                    <div class="card-header bg-info text-white text-center">
+                        <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>Scan to Pay</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <p class="mb-3"><strong>Scan this QR code to pay via UPI</strong></p>
+                        <img src="{{ url_for('static', filename='images/payment_qr.png') }}" 
+                             alt="Payment QR Code" 
+                             class="payment-qr-code img-fluid"
+                             style="max-width: 300px; border: 3px solid #0dcaf0; border-radius: 10px; padding: 10px; background: white;">
+                        <p class="mt-3 mb-2 text-muted small">
+                            <i class="fas fa-shield-alt me-1"></i>Secure UPI Payment
+                        </p>
+                        {% if order.payment_status == 'Pending' %}
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-clock me-2"></i>Payment is pending. Please complete the payment using the QR code above.
+                        </div>
+                        {% elif order.payment_status == 'Paid' %}
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-check-circle me-2"></i>Payment received successfully!
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+        <div class="text-center mt-4 pt-4 border-top">
+            <p class="text-muted mb-2">Thank you for your business!</p>
+            <p class="text-muted small mb-0">
+                This is a computer-generated invoice. No signature required.
+            </p>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="text-center mt-4 d-print-none">
+            <button onclick="window.print()" class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-print me-2"></i>Print Invoice
+            </button>
+            <button onclick="downloadPDF()" class="btn btn-success btn-lg me-2">
+                <i class="fas fa-download me-2"></i>Download PDF
+            </button>
+            {% if session.customer_id %}
+            <a href="{{ url_for('customer_orders') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Back to Orders
+            </a>
+            {% else %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+@media print {
+    .d-print-none {
+        display: none !important;
+    }
+    
+    .bill-container {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+    
+    .table-bordered {
+        border: 2px solid #000 !important;
+    }
+    
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #000 !important;
+    }
+    
+    .bg-primary,
+    .bg-success,
+    .table-dark {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+    
+    .text-primary,
+    .text-success {
+        color: #000 !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function downloadPDF() {
+    // Simple implementation - in production, you'd want to use a proper PDF library
+    alert('PDF download functionality would be implemented here using libraries like jsPDF or server-side PDF generation.');
+}
+
+// Auto-focus print dialog if print parameter is present
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('print') === 'true') {
+        setTimeout(() => {
+            window.print();
+        }, 1000);
+    }
+});
+</script>
+{% endblock %}

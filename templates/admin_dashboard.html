@@ -1,0 +1,249 @@
+<!-- Red_Ghost -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Selling System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-gradient">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard Overview
+                </h2>
+                <div class="text-muted">
+                    <i class="fas fa-calendar me-1"></i>
+                    Today
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">{{ total_products }}</div>
+                        <div class="stats-label">Total Products</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2.5rem;">
+                        <i class="fas fa-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-success">{{ total_customers }}</div>
+                        <div class="stats-label">Total Customers</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2.5rem;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-warning">{{ total_orders }}</div>
+                        <div class="stats-label">Total Orders</div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2.5rem;">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number text-danger">₹{{ "%.2f"|format(total_revenue) }}</div>
+                        <div class="stats-label">Total Revenue</div>
+                    </div>
+                    <div class="text-danger" style="font-size: 2.5rem;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts and Recent Activity -->
+    <div class="row g-4">
+        <!-- Sales Chart -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Monthly Sales Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" 
+                            data-sales='{{ monthly_sales|tojson }}'
+                            height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add New Product
+                        </a>
+                        <a href="{{ url_for('admin_orders') }}" class="btn btn-success">
+                            <i class="fas fa-shopping-cart me-2"></i>Manage Orders
+                        </a>
+                        <a href="{{ url_for('admin_customers') }}" class="btn btn-info">
+                            <i class="fas fa-users me-2"></i>Manage Customers
+                        </a>
+                        <a href="{{ url_for('admin_reports') }}" class="btn btn-warning">
+                            <i class="fas fa-chart-bar me-2"></i>Generate Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Orders
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><strong>#{{ order.id }}</strong></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td class="text-success">₹{{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td>{{ order.order_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'warning' if order.status == 'Pending' else 'success' if order.status == 'Completed' else 'info' }}">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('view_bill', order_id=order.id) }}" 
+                                           class="btn btn-sm btn-outline-primary" 
+                                           title="View Bill">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-shopping-cart text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">No orders yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize sales chart
+    const salesCtx = document.getElementById('salesChart');
+    if (salesCtx) {
+        const salesData = JSON.parse(salesCtx.getAttribute('data-sales') || '[]');
+        
+        new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: salesData.map((item, index) => `Month ${index + 1}`),
+                datasets: [{
+                    label: 'Sales (₹)',
+                    data: salesData.map(item => item.total || 0),
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value;
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        }
+                    }
+                },
+                elements: {
+                    point: {
+                        hoverRadius: 8
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

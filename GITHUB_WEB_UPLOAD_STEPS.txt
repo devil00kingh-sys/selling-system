@@ -1,0 +1,261 @@
+================================================================
+   UPLOAD TO GITHUB VIA WEB - STEP BY STEP
+================================================================
+
+You're logged into GitHub! Let's upload your code directly.
+
+================================================================
+STEP 1: CREATE NEW REPOSITORY
+================================================================
+
+1. Go to: https://github.com/new
+   OR
+   From dashboard, click the green "New" button
+
+2. Fill in details:
+   Repository name: selling-system
+   Description: E-commerce Selling System with UPI/COD Payment
+   
+3. Make it PUBLIC (important for free Vercel deployment)
+   ● Public (select this)
+   ○ Private
+
+4. DO NOT check any boxes:
+   □ Add a README file
+   □ Add .gitignore
+   □ Choose a license
+
+5. Click "Create repository"
+
+
+================================================================
+STEP 2: UPLOAD YOUR FILES
+================================================================
+
+After creating the repository, you'll see a page with instructions.
+
+Click: "uploading an existing file" (blue link in the middle)
+
+OR
+
+Go directly to:
+https://github.com/devil00kingh-sys/selling-system/upload/main
+
+Then:
+
+METHOD A: Drag and Drop (Easiest)
+1. Open your project folder in File Explorer:
+   C:\Users\Rahul\OneDrive\Desktop\proj\mohit\mohit\selling_system
+
+2. Select ALL files and folders
+   Press Ctrl+A to select all
+
+3. Drag them to the GitHub upload page
+
+4. Wait for upload (may take 1-2 minutes)
+
+5. Scroll down and click "Commit changes"
+
+METHOD B: Browse Files
+1. Click "choose your files"
+2. Navigate to your project folder
+3. Select all files (Ctrl+A)
+4. Click Open
+5. Wait for upload
+6. Click "Commit changes"
+
+
+================================================================
+STEP 3: VERIFY UPLOAD
+================================================================
+
+After upload, check that these files are there:
+- app.py ✓
+- requirements.txt ✓
+- vercel.json ✓
+- api/index.py ✓
+- static/images/payment_qr.png ✓ (CRITICAL!)
+- templates/ folder ✓
+- models/ folder ✓
+
+
+================================================================
+⚠️ CRITICAL: CHECK QR CODE
+================================================================
+
+BEFORE uploading, verify QR code exists:
+Location: static\images\payment_qr.png
+
+Run this in PowerShell:
+Test-Path static\images\payment_qr.png
+
+Should return: True
+
+If False, SAVE YOUR QR CODE FIRST!
+(See SAVE_QR_FIRST.txt)
+
+
+================================================================
+STEP 4: GET DATABASE FROM SUPABASE
+================================================================
+
+1. Open new tab: https://supabase.com
+
+2. Click "Start your project"
+
+3. Sign in with GitHub (use devil00kingh-sys account)
+
+4. Create new project:
+   - Name: selling-system-db
+   - Database Password: Create a strong password (SAVE IT!)
+   - Region: Choose closest to you
+   - Click "Create new project"
+
+5. Wait 2-3 minutes for project setup
+
+6. Go to: Settings (gear icon) → Database
+
+7. Under "Connection string", select URI
+
+8. Copy the connection string, looks like:
+   postgresql://postgres.[project]:[YOUR-PASSWORD]@aws-0-[region].pooler.supabase.com:6543/postgres
+
+9. REPLACE [YOUR-PASSWORD] with your actual database password
+
+10. Save this DATABASE_URL - you'll need it for Vercel!
+
+
+================================================================
+STEP 5: DEPLOY TO VERCEL
+================================================================
+
+1. Open new tab: https://vercel.com
+
+2. Click "Sign Up" or "Login"
+   Use "Continue with GitHub"
+   Sign in as devil00kingh-sys
+
+3. After login, click "Add New..." → "Project"
+
+4. You'll see your repositories
+   Find: selling-system
+   Click "Import"
+
+5. Configure project:
+   Framework Preset: Other (leave as is)
+   Root Directory: ./ (leave empty)
+   Build Command: (leave empty)
+   Output Directory: (leave empty)
+
+6. CRITICAL: Add Environment Variables
+   Click "Environment Variables" section to expand
+
+   Add these THREE variables:
+
+   Name: FLASK_ENV
+   Value: production
+   Click "Add"
+
+   Name: SECRET_KEY  
+   Value: 8dde953c0beeb57426e017e2402402546b8d0a3a0871ae3e90f43314580c29ff
+   Click "Add"
+
+   Name: DATABASE_URL
+   Value: (paste your Supabase connection string from Step 4)
+   Click "Add"
+
+7. Click "Deploy"
+
+8. Wait 1-2 minutes for deployment
+
+9. You'll see: "Congratulations! 🎉"
+
+
+================================================================
+STEP 6: ACCESS YOUR LIVE SITE
+================================================================
+
+After deployment, Vercel shows your URL:
+https://selling-system-xxxxx.vercel.app
+
+Click "Visit" to open your site!
+
+Test these:
+1. Admin login: /admin/login
+   Email: admin@shop.com
+   Password: admin123
+
+2. CHANGE ADMIN PASSWORD IMMEDIATELY!
+
+3. Customer registration: /customer/register
+
+4. Place a test order with UPI payment
+
+5. Verify QR code appears on the invoice!
+
+
+================================================================
+TROUBLESHOOTING
+================================================================
+
+QR Code Not Showing?
+→ Check that static/images/payment_qr.png was uploaded
+→ Go to your GitHub repo and verify file exists
+→ If missing, add it manually:
+  1. Go to GitHub repo
+  2. Navigate to static/images/
+  3. Click "Add file" → "Upload files"
+  4. Upload payment_qr.png
+  5. Redeploy on Vercel (automatic)
+
+Database Connection Error?
+→ Verify DATABASE_URL is correct
+→ Check password in URL matches Supabase password
+→ Verify Supabase project is running
+
+Internal Server Error?
+→ Check Vercel logs (in Vercel dashboard)
+→ Verify all 3 environment variables are set
+→ Check for typos in environment variables
+
+
+================================================================
+UPDATING YOUR SITE LATER
+================================================================
+
+To update your code:
+1. Go to your GitHub repo
+2. Click the file you want to edit
+3. Click the pencil icon (Edit)
+4. Make changes
+5. Click "Commit changes"
+6. Vercel will auto-redeploy!
+
+
+================================================================
+QUICK LINKS
+================================================================
+
+Your GitHub Dashboard: https://github.com/dashboard
+Create New Repo: https://github.com/new
+Supabase: https://supabase.com
+Vercel: https://vercel.com
+
+Your Repository (after creation):
+https://github.com/devil00kingh-sys/selling-system
+
+
+================================================================
+CREDENTIALS TO SAVE
+================================================================
+
+SECRET_KEY=8dde953c0beeb57426e017e2402402546b8d0a3a0871ae3e90f43314580c29ff
+
+DATABASE_URL=(from Supabase)
+
+Admin Login:
+Email: admin@shop.com
+Password: admin123 (CHANGE THIS!)
+
+
+================================================================

@@ -1,0 +1,107 @@
+================================================================
+   SAVE YOUR UPI PAYMENT QR CODE - INSTRUCTIONS
+================================================================
+
+CRITICAL: You need to save the QR code image for UPI payments!
+
+METHOD 1: Manual Save (Recommended)
+-----------------------------------
+1. Right-click on the QR code image you uploaded to this chat
+2. Select "Save Image As..."
+3. Save it as: payment_qr.png
+4. Move/Copy it to:
+   C:\Users\Rahul\OneDrive\Desktop\proj\mohit\mohit\selling_system\static\images\payment_qr.png
+
+METHOD 2: Use the Helper Script
+--------------------------------
+1. Run: .\save_qr.ps1
+2. Follow the on-screen instructions
+3. Manually copy your QR code to the images folder
+
+VERIFY IT'S SAVED:
+------------------
+Check that this file exists:
+static\images\payment_qr.png
+
+You can verify by running:
+Test-Path static\images\payment_qr.png
+
+It should return: True
+
+================================================================
+
+HOW THE PAYMENT FLOW WORKS:
+================================================================
+
+FOR UPI PAYMENTS:
+-----------------
+1. Customer adds items to cart
+2. Goes to checkout
+3. Selects "UPI Payment" option
+4. Places order
+5. **Redirected to INVOICE/BILL page**
+6. **QR CODE DISPLAYED** on the bill
+7. Customer scans QR code with UPI app
+8. Customer completes payment
+9. Customer can screenshot/download the bill
+10. Admin verifies payment receipt
+11. Admin marks order as "Paid" in admin panel
+
+FOR COD PAYMENTS:
+-----------------
+1. Customer adds items to cart
+2. Goes to checkout
+3. Selects "Cash on Delivery" option
+4. Places order
+5. Redirected to INVOICE/BILL page
+6. NO QR code shown (COD only)
+7. Payment on delivery
+
+================================================================
+
+CURRENT SETUP:
+================================================================
+
+The system is ALREADY configured to:
+- Show QR code ONLY for UPI orders
+- Bill/Invoice is generated IMMEDIATELY after order placement
+- Customer can view/print/download the bill
+- Admin can confirm payment later
+
+================================================================
+
+WHAT YOU NEED TO DO NOW:
+================================================================
+
+STEP 1: Save the QR code image
+   → File name: payment_qr.png
+   → Location: static\images\payment_qr.png
+
+STEP 2: Run your application
+   → python app.py
+
+STEP 3: Test UPI payment flow
+   → Login as customer
+   → Add items to cart
+   → Select UPI payment
+   → Place order
+   → Verify QR code appears on bill
+
+STEP 4: Test admin payment confirmation
+   → Login as admin
+   → Go to Orders
+   → View order details
+   → Update payment status to "Paid"
+
+================================================================
+
+IMPORTANT NOTES:
+================================================================
+
+✓ Bill is generated IMMEDIATELY after order placement
+✓ QR code shows on the bill (for UPI orders)
+✓ Customer can scan QR and pay right away
+✓ Admin confirms payment later by marking as "Paid"
+✓ No separate confirmation page - bill IS the confirmation
+
+================================================================
